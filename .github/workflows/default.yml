@@ -6,8 +6,10 @@ on:
     branches: [ main ]
 
 env:
-  ALIYUN_REGISTRY: "${{ secrets.ALIYUN_REGISTRY_HZ }}"
+  ALIYUN_REGISTRY: "${{ secrets.ALIYUN_REGISTRY }}"
   ALIYUN_NAME_SPACE: "${{ secrets.ALIYUN_NAME_SPACE }}"
+  ALIYUN_REGISTRY_USER: "${{ secrets.ALIYUN_REGISTRY_USER }}"
+  ALIYUN_REGISTRY_PASSWORD: "${{ secrets.ALIYUN_REGISTRY_PASSWORD }}"
 
 jobs:
   sync:
@@ -28,9 +30,14 @@ jobs:
 
     - name: Login to Aliyun Registry
       run: |
-        skopeo login ${{ secrets.ALIYUN_REGISTRY }} \
-          --username ${{ secrets.ALIYUN_REGISTRY_USER }} \
-          --password ${{ secrets.ALIYUN_REGISTRY_PASSWORD }}
+        # 必须登录到与下面 push 相同的 registry，否则会全部 unauthorized
+        if [ -z "$ALIYUN_REGISTRY" ] || [ -z "$ALIYUN_NAME_SPACE" ]; then
+          echo "::error::ALIYUN_REGISTRY / ALIYUN_NAME_SPACE 未配置，请检查 GitHub Secrets。"
+          exit 1
+        fi
+        skopeo login "$ALIYUN_REGISTRY" \
+          --username "$ALIYUN_REGISTRY_USER" \
+          --password "$ALIYUN_REGISTRY_PASSWORD"
 
     - name: Sync Images
       run: |
@@ -103,6 +110,10 @@ jobs:
             fi
             # 获取镜像名:版本号
             image_name_tag="${source_image##*/}"
+            # 部分镜像加速站会给 tag 附加平台后缀（如 -linuxarm64），先去掉，避免目标 tag 重复
+            if [ -n "$platform" ]; then
+                image_name_tag="${image_name_tag%-linux${platform//\//_}}"
+            fi
 
             # 构建 skopeo copy 参数
             copy_args="--retry-times 3"
@@ -120,14 +131,28 @@ jobs:
             echo "Target: $target_image"
             echo "Args: $copy_args"
 
-            # 使用 skopeo 直接复制
-            if skopeo copy $copy_args "docker://$source_image" "docker://$target_image"; then
+            # 固定 tag 且目标已存在时跳过，避免每次提交都重复下载/推送大镜像
+            if [ -n "$current_tag" ] && [ "$current_tag" != "latest" ] \
+                && timeout 30 skopeo inspect --retry-times 1 "docker://$target_image" >/dev/null 2>&1; then
+                echo "::notice::Target already exists, skipped: $target_image"
+                success_images+=("$line (already exists)")
+                continue
+            fi
+
+            # 使用 skopeo 直接复制，并把失败原因带到 Actions 注解里，方便排查
+            copy_log=$(mktemp)
+            skopeo copy $copy_args "docker://$source_image" "docker://$target_image" >"$copy_log" 2>&1
+            copy_rc=$?
+            cat "$copy_log"
+            if [ $copy_rc -eq 0 ]; then
                 echo "::notice::Successfully synced: $line"
                 success_images+=("$line")
             else
-                echo "::warning::Failed to sync: $line"
+                last_error=$(tail -n 1 "$copy_log" | tr -d '\r')
+                echo "::warning::Failed to sync: $line — $last_error"
                 failed_images+=("$line")
             fi
+            rm -f "$copy_log"
 
         done < images.txt
 
