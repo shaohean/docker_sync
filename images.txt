@@ -1,2 +1,2 @@
---platform=arm64 milvusdb/milvus:v2.6.14
+milvusdb/milvus:v2.6.13-arm64
 
