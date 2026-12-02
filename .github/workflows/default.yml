@@ -2,6 +2,12 @@ name: Docker Sync
 
 on:
   workflow_dispatch:
+    inputs:
+      show_tags:
+        description: "显示源镜像的可用 tag 列表（默认关闭）"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [ main ]
 
@@ -10,6 +16,7 @@ env:
   ALIYUN_NAME_SPACE: "${{ secrets.ALIYUN_NAME_SPACE }}"
   ALIYUN_REGISTRY_USER: "${{ secrets.ALIYUN_REGISTRY_USER }}"
   ALIYUN_REGISTRY_PASSWORD: "${{ secrets.ALIYUN_REGISTRY_PASSWORD }}"
+  SHOW_TAGS: ${{ github.event.inputs.show_tags || 'false' }}
 
 jobs:
   sync:
@@ -85,28 +92,30 @@ jobs:
                 current_tag="${BASH_REMATCH[1]}"
                 repo_addr="${source_image%:$current_tag}"
             fi
-            echo "Available tags for $repo_addr (newest first):"
-            # 过滤 sha256 形态 tag（含 sha256: 或纯 64 位 hex）
-            tag_list=$(skopeo list-tags "docker://${repo_addr}" 2>/dev/null \
-                | jq -r '.Tags[]?' 2>/dev/null \
-                | grep -vE 'sha256:|^[0-9a-f]{64}$')
-            if [ -n "$tag_list" ]; then
-                # 版本号最大的作为最新发布版本（排除 latest 这类非版本 tag）
-                newest=$(echo "$tag_list" | grep -vE '^latest$' | sort -V | tail -n1)
-                echo "$tag_list" | while IFS= read -r t; do
-                    if [ -n "$newest" ] && [ "$t" = "$newest" ]; then
-                        echo "  ★ $t  ← newest"
-                    elif [ "$t" = "$current_tag" ]; then
-                        echo "  ▶ $t  ← current"
-                    else
-                        echo "    $t"
+            if [ "${SHOW_TAGS:-false}" = "true" ]; then
+                echo "Available tags for $repo_addr (newest first):"
+                # 过滤 sha256 形态 tag（含 sha256: 或纯 64 位 hex）
+                tag_list=$(skopeo list-tags "docker://${repo_addr}" 2>/dev/null \
+                    | jq -r '.Tags[]?' 2>/dev/null \
+                    | grep -vE 'sha256:|^[0-9a-f]{64}$')
+                if [ -n "$tag_list" ]; then
+                    # 版本号最大的作为最新发布版本（排除 latest 这类非版本 tag）
+                    newest=$(echo "$tag_list" | grep -vE '^latest$' | sort -V | tail -n1)
+                    echo "$tag_list" | while IFS= read -r t; do
+                        if [ -n "$newest" ] && [ "$t" = "$newest" ]; then
+                            echo "  ★ $t  ← newest"
+                        elif [ "$t" = "$current_tag" ]; then
+                            echo "  ▶ $t  ← current"
+                        else
+                            echo "    $t"
+                        fi
+                    done
+                    if [ "$current_tag" = "latest" ] && [ -n "$newest" ]; then
+                        echo "  提示: 当前同步 latest，建议改用 $newest 以获得稳定镜像。"
                     fi
-                done
-                if [ "$current_tag" = "latest" ] && [ -n "$newest" ]; then
-                    echo "  提示: 当前同步 latest，建议改用 $newest 以获得稳定镜像。"
+                else
+                    echo "  (无法获取 tag 列表)"
                 fi
-            else
-                echo "  (无法获取 tag 列表)"
             fi
             # 获取镜像名:版本号
             image_name_tag="${source_image##*/}"
