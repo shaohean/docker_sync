@@ -1,1 +1,2 @@
-ghcr.io/ggml-org/llama.cpp:server
+--platform=arm64 milvusdb/milvus:v2.6.14
+
