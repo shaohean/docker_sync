@@ -1,35 +1,5 @@
-ascendai/npu-exporter:v2.0.1
-ascendai/npu-exporter:v2.0.2
-ascendai/npu-exporter:v2.0.3.b130
-ascendai/npu-exporter:v2.0.4
-ascendai/npu-exporter:v20.2.0
-ascendai/npu-exporter:v26.0.0
-ascendai/npu-exporter:v26.0.1
-ascendai/npu-exporter:v26.1.0-openeuler24.03
-ascendai/npu-exporter:v26.1.0-ubuntu22.04
-ascendai/npu-exporter:v26.1.1-openeuler24.03
-ascendai/npu-exporter:v26.1.1-ubuntu22.04
-ascendai/npu-exporter:v26.2.0-openeuler24.03
-ascendai/npu-exporter:v26.2.0-ubuntu22.04
-ascendai/npu-exporter:v3.0.0
-ascendai/npu-exporter:v3.0.RC1
-ascendai/npu-exporter:v3.0.RC2
-ascendai/npu-exporter:v3.0.RC3
-ascendai/npu-exporter:v5.0.0
-ascendai/npu-exporter:v5.0.RC1.1
-ascendai/npu-exporter:v5.0.RC2.2
-ascendai/npu-exporter:v5.0.RC3.2
-ascendai/npu-exporter:v6.0.0
-ascendai/npu-exporter:v6.0.0.SPC3
-ascendai/npu-exporter:v6.0.RC1
-ascendai/npu-exporter:v6.0.RC2
-ascendai/npu-exporter:v6.0.RC3
-ascendai/npu-exporter:v7.0.RC1
-ascendai/npu-exporter:v7.1.RC1
-ascendai/npu-exporter:v7.2.RC1
-ascendai/npu-exporter:v7.3.0
-ascendai/npu-exporter:v7.3.1
-ascendai/npu-exporter:v7.3.2
+sonatype/nexus3:3.46.0
+sonatype/nexus3:3.18.0
 
 #--platform=arm64 quay.io/coreos/etcd:v3.5.25
 #--platform=arm64 milvusdb/milvus:v2.6.15
