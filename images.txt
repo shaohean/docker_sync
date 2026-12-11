@@ -1,6 +1,13 @@
-sonatype/nexus3:3.46.0
-sonatype/nexus3:3.18.0
+--platform=arm64 redhat/ubi9:9.9
+--platform=arm64 redhat/ubi9:9.9
+--platform=arm64 rockylinux/rockylinux:9.9-ubi
+--platform=arm64 rockylinux/rockylinux:9.9
+redhat/ubi9:9.9
+redhat/ubi9:9.9-ubi
+rockylinux/rockylinux:9.9
+rockylinux/rockylinux:9.9-ubi
 
+9.8-ubi
 #--platform=arm64 quay.io/coreos/etcd:v3.5.25
 #--platform=arm64 milvusdb/milvus:v2.6.15
 # minio/minio 已从 Docker Hub 下架，改用华为云镜像源；目标 tag 仍为 RELEASE.2024-12-18T13-15-44Z-arm64
