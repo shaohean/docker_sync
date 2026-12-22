@@ -34,17 +34,6 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y skopeo jq
-        
-    - name: Login to source registry
-      env:
-        SOURCE_REGISTRY: ${{ secrets.SOURCE_REGISTRY }}
-        SOURCE_REGISTRY_USER: ${{ secrets.SOURCE_REGISTRY_USER }}
-        SOURCE_REGISTRY_PASSWORD: ${{ secrets.SOURCE_REGISTRY_PASSWORD }}
-      run: |
-        printf '%s' "$SOURCE_REGISTRY_PASSWORD" |
-          skopeo login "$SOURCE_REGISTRY" \
-            --username "$SOURCE_REGISTRY_USER" \
-            --password-stdin
     
     - name: Login to Aliyun Registry
       run: |
