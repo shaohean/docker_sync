@@ -1,7 +1,9 @@
-gitlab/gitlab-ce:19.7.0-ce.0
-gitlab/gitlab-ce:19.5.9-ce.0
-gitlab/gitlab-ce:19.6.4-ce.0
-
+rust:1.100.1-slim
+rust:1.100.1-bookworm
+rust:1.100.1-alpine
+--platform=arm64 rust:1.100.1-slim
+--platform=arm64 rust:rust:1.100.1-bookworm
+--platform=arm64 rust:1.100.1-alpine
 
 #--platform=arm64 quay.io/coreos/etcd:v3.5.25
 #--platform=arm64 milvusdb/milvus:v2.6.15
